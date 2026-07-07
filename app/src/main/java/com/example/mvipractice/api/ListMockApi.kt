@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class ListMockApi {
     suspend fun fetch(offset: Int, limit: Int): List<ListItem> {
-        delay(duration = 3000.milliseconds)
+        delay(duration = 1500.milliseconds)
         return (1..limit).map {
             val index = offset + it
             ListItem(

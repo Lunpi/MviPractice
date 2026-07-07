@@ -21,6 +21,10 @@ class InfiniteListRepository(
             }
         )
     }
+
+    suspend fun fetchNoPager(offset: Int, limit: Int): List<ListItem> {
+        return api.fetch(offset, limit)
+    }
 }
 
 class InfiniteListPagingSource(
