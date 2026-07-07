@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
-import androidx.paging.cachedIn
 import com.example.mvipractice.intent.ListIntent
 import com.example.mvipractice.repository.InfiniteListRepository
 import com.example.mvipractice.state.InfiniteListState
@@ -19,16 +18,14 @@ class InfiniteListViewModel(
     private val _state = MutableStateFlow(InfiniteListState())
     val state = _state.asStateFlow()
 
-//    val items = repository.fetch()
-//    val itemFlow = items.flow.cachedIn(viewModelScope)
-
     fun onIntent(intent: ListIntent) {
         when (intent) {
             is ListIntent.LoadInitial -> {
                 if (_state.value.items.isNotEmpty()) return
                 viewModelScope.launch {
                     _state.value = InfiniteListState(
-                        items = repository.fetchNoPager(offset = 0, limit = 20),
+//                        items = repository.fetchPosts(offset = 0, limit = 20),
+                        items = repository.fetchUsers(results = 20),
                         offset = 20,
                         error = null,
                     )
@@ -41,7 +38,8 @@ class InfiniteListViewModel(
                     currentState.copy(isLoading = true)
                 }
                 viewModelScope.launch {
-                    val newDataList = repository.fetchNoPager(offset = _state.value.offset, limit = 10)
+//                    val newDataList = repository.fetchPosts(offset = _state.value.offset, limit = 10)
+                    val newDataList = repository.fetchUsers(results = 10)
                     _state.update { currentState ->
                         currentState.copy(
                             items = currentState.items + newDataList,

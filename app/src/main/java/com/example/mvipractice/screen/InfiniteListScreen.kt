@@ -1,16 +1,21 @@
 package com.example.mvipractice.screen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
@@ -18,6 +23,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,12 +33,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.paging.LoadState
-import androidx.paging.compose.collectAsLazyPagingItems
-import com.example.mvipractice.api.ListMockApi
+import coil3.compose.AsyncImage
 import com.example.mvipractice.intent.ListIntent
 import com.example.mvipractice.model.ListItem
 import com.example.mvipractice.repository.InfiniteListRepository
@@ -42,12 +48,9 @@ import com.example.mvipractice.viewmodel.InfiniteListViewModel
 fun InfiniteListScreen(
     modifier: Modifier = Modifier,
     viewModel: InfiniteListViewModel = viewModel(
-        factory = InfiniteListViewModel.Factory(InfiniteListRepository(ListMockApi()))
+        factory = InfiniteListViewModel.Factory(InfiniteListRepository())
     )
 ) {
-//    val listItems = viewModel.itemFlow.collectAsLazyPagingItems()
-//    val isRefreshing = listItems.loadState.refresh is LoadState.Loading
-
     val state by viewModel.state.collectAsState()
     val listState = rememberLazyListState()
     val shouldLoadMore = remember {
@@ -87,7 +90,6 @@ fun InfiniteListScreen(
                 }
             }
 
-            // list manipulate practice
             items(state.items.size) { index ->
                 val item = state.items[index]
                 ListItemCard(
@@ -99,7 +101,7 @@ fun InfiniteListScreen(
                 )
             }
 
-            if (state.isLoading) {
+            if (state.isLoading && state.items.isNotEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -111,43 +113,6 @@ fun InfiniteListScreen(
                     }
                 }
             }
-
-//                items(listItems.itemCount) { index ->
-//                    val listItem = listItems[index]
-//                    if (listItem != null) {
-//                        ListItemCard(listItem)
-//                    }
-//                }
-//
-//                when (listItems.loadState.append) {
-//                    is LoadState.Loading -> {
-//                        item {
-//                            Box(
-//                                modifier = Modifier
-//                                    .fillMaxWidth()
-//                                    .padding(16.dp),
-//                                contentAlignment = Alignment.Center
-//                            ) {
-//                                CircularProgressIndicator()
-//                            }
-//                        }
-//                    }
-//
-//                    is LoadState.Error -> {
-//                        item {
-//                            Box(
-//                                modifier = Modifier
-//                                    .fillMaxWidth()
-//                                    .padding(16.dp),
-//                                contentAlignment = Alignment.Center,
-//                            ) {
-//                                Text("Error: ${(listItems.loadState.append as LoadState.Error).error}")
-//                            }
-//                        }
-//                    }
-//
-//                    else -> {}
-//                }
         }
 
         if (state.selectedIds.isNotEmpty()) {
@@ -180,20 +145,41 @@ fun ListItemCard(
                 modifier = Modifier.align(Alignment.TopEnd),
             )
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 8.dp)
-                .clickable { onClick() },
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(modifier = Modifier.padding(horizontal = 12.dp), text = listItem.title)
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(modifier = Modifier.padding(horizontal = 12.dp), text = listItem.content)
-            Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AsyncImage(
+                    model = listItem.thumbnail,
+                    contentDescription = listItem.content,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .border(width = 1.dp, color = Color.LightGray, shape = CircleShape)
+                        .background(Color.LightGray)
+                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp)
+                        .clickable { onClick() },
+                    horizontalAlignment = Alignment.Start,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(text = listItem.title, style = MaterialTheme.typography.titleMedium)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(text = listItem.content, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 8.dp),
+                thickness = DividerDefaults.Thickness,
+                color = DividerDefaults.color
+            )
         }
     }
 }
